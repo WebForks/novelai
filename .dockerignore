@@ -1,0 +1,14 @@
+# Deny by default: never send local keys, SQLite data/backups, host dependencies,
+# or previous Next output to the Docker daemon.
+**
+
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**

@@ -1,0 +1,16 @@
+{
+  "models": {
+    "model-a": {
+      "dir": "/path/to/models/model-a",
+      "port": 8004,
+      "container": "llamacpp-model-a",
+      "context": 131072
+    },
+    "model-b": {
+      "dir": "/path/to/models/model-b",
+      "port": 8005,
+      "container": "llamacpp-model-b",
+      "context": 65536
+    }
+  }
+}

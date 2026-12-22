@@ -1,0 +1,35 @@
+name: text-studio
+
+services:
+  text-studio:
+    image: local/text-studio:node22.23.4
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: text-studio
+    init: true
+    user: "1000:1000"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      TEXTSTUDIO_ENV_FILE: /app/.env
+      # Optional comma-separated LAN, reverse-proxy, or tailnet hostnames/IPs (configure in .env).
+      TEXTSTUDIO_ALLOWED_HOSTS: ${TEXTSTUDIO_ALLOWED_HOSTS:-}
+    ports:
+      # Defaults to loopback-only. Add a gitignored compose.override.yaml to bind additional LAN IPs.
+      - "127.0.0.1:3001:3001"
+    volumes:
+      # Retains the existing SQLite database and its WAL/SHM files in place.
+      - type: bind
+        source: ./data
+        target: /app/data
+      # Settings → Integrations persists its API-key mirror here; this stays out
+      # of the image and is intentionally writable by UID 1000.
+      - type: bind
+        source: ./.env
+        target: /app/.env
+    security_opt:
+      - no-new-privileges:true

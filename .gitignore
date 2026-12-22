@@ -1,0 +1,27 @@
+# Dependencies and build output
+/node_modules
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# Local data: stories, keys, and backups never go in git
+.env
+.env.*
+!.env.example
+compose.override.yaml
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+
+# Test output
+/test-results/
+/playwright-report/
+/blob-report/
+/coverage/
+
+# OS / editor
+.DS_Store
+*.log

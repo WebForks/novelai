@@ -1,0 +1,33 @@
+name: model-switcher
+services:
+  switcher:
+    build: .
+    image: local/model-switcher:1
+    container_name: model-switcher
+    init: true
+    # Host networking: it listens on :8010 and reaches the model servers on 127.0.0.1.
+    network_mode: host
+    # Run as your host user UID and the docker group GID so server.sh runs as it does from a shell.
+    user: "${SWITCHER_UID:-1000}:${DOCKER_GID:-988}"
+    environment:
+      HOME: /tmp
+      SWITCHER_PORT: "8010"
+      SWITCHER_CONFIG: /opt/model-switcher/models.json
+    command: [python3, -u, /opt/model-switcher/switcher.py]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The host's own docker CLI and compose plugin, so server.sh behaves as it does in a shell.
+      - /usr/bin/docker:/usr/bin/docker:ro
+      - /usr/libexec/docker/cli-plugins/docker-compose:/usr/libexec/docker/cli-plugins/docker-compose:ro
+      # Mount only the switcher and managed model profile directories at their host paths
+      # (not a parent directory containing unrelated secrets/databases).
+      - .:/opt/model-switcher:ro
+      # Example profile mounts (replace with your host profile paths matching models.json):
+      # - /path/to/models/model-a:/path/to/models/model-a
+      # - /path/to/models/model-b:/path/to/models/model-b
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
